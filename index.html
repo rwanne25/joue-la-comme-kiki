@@ -621,7 +621,7 @@ header.top.brand{display:flex!important;justify-content:center;align-items:cente
 body:has(#s-home:not(.hide)) header.top{display:none!important}
 /* accueil */
 .mhero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 0 8px}
-.mcrown{width:110px;display:block;margin:0 auto -6px;position:relative;z-index:2}
+.mcrown{width:110px;display:block;margin:0 auto -6px;position:relative;z-index:2}.mstar{width:112px;display:block;margin:0 auto 4px;position:relative;z-index:2}.endtitle .mstar{width:84px;margin-bottom:6px}
 .mtitle{font-family:'Titan One',Poppins,sans-serif!important;font-weight:400!important;font-size:clamp(46px,14vw,58px)!important;line-height:.9!important;letter-spacing:0!important;color:#fff;-webkit-text-stroke:2.5px #141414;text-shadow:3px 3px 0 #141414,5px 5px 0 #141414,7px 7px 0 #141414;transform:rotate(-4deg);margin:4px 0 0!important;max-width:none!important}
 .mtitle .mk{display:inline-block;margin-top:14px;font-family:Sigmar,sans-serif;font-size:1.2em;color:var(--my);text-transform:lowercase}
 .mphoto{position:relative;margin:26px 0 6px}.mphoto img{width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid #141414;box-shadow:5px 5px 0 #141414;display:block}
@@ -781,7 +781,7 @@ body.qdil:not(.screen) .bcard .opt.sel{box-shadow:5px 5px 0 #141414!important}
 
   <!-- ACCUEIL -->
   <section id="s-home" class="hide">
-    <div class="mhero"><svg class="mcrown" viewBox="0 0 100 60" aria-hidden="true"><path d="M8 52L4 14l24 18L50 4l22 28 24-18-4 38z" fill="#f7da55" stroke="#141414" stroke-width="5" stroke-linejoin="round"/></svg><h1 class="mtitle">Joue-la<br>comme<br><span class="mk">kiki</span></h1><div class="mphoto"><i class="sp a"></i><i class="sp b"></i><i class="sp c"></i><i class="sp d"></i><img src="img/kiki-face.webp" alt="Kiki"></div></div>
+    <div class="mhero"><img class="mstar" src="img/etoile.png" alt="" aria-hidden="true"><h1 class="mtitle">Joue-la<br>comme<br><span class="mk">kiki</span></h1><div class="mphoto"><i class="sp a"></i><i class="sp b"></i><i class="sp c"></i><i class="sp d"></i><img src="img/kiki-face.webp" alt="Kiki"></div></div>
     <div class="card purple howto">
       <h2 class="howtitle">Comment on joue&nbsp;?</h2>
       <ol class="steps" style="margin-top:10px">
@@ -926,7 +926,7 @@ body.qdil:not(.screen) .bcard .opt.sel{box-shadow:5px 5px 0 #141414!important}
   <section id="s-end" class="hide">
     <div class="lookscreen"><div class="eye">📺</div><h2>Regardez l'écran&nbsp;!</h2><p>Tout s'affiche sur l'écran de la table.</p></div>
     <div class="rkbrand"><img class="scrk" src="img/kiki-face.webp" alt=""><h1>Joue-la comme <span class="kk">Kiki</span></h1></div>
-    <h1 class="endtitle"><svg class="mcrown" viewBox="0 0 100 60" aria-hidden="true"><path d="M8 52L4 14l24 18L50 4l22 28 24-18-4 38z" fill="#f7da55" stroke="#141414" stroke-width="5" stroke-linejoin="round"/></svg>Fin de partie</h1><p id="endSub" class="hide"></p>
+    <h1 class="endtitle"><img class="mstar" src="img/etoile.png" alt="" aria-hidden="true">Fin de partie</h1><p id="endSub" class="hide"></p>
     <div class="treats" id="endTreats" style="color:#16161d"><img class="kround" src="img/kiki-face.webp" alt=""><div><b id="endTreatsT"></b><span id="endTreatsS"></span></div></div>
     <div class="podium hide" id="podium"></div>
     <h2>Classement final</h2>
