@@ -12,7 +12,7 @@ Jeu de soirée pour le réveillon, sur téléphone. Les équipes devinent les r�
 4. **Question finale : la grille** (36 cases, sujet « Un Yop »). **3 points** sur la case de Kiki, **1 point** sur une case qui la touche par un côté.
 5. **2 jokers par équipe**, une fois chacun, pas sur la dernière question et pas les deux sur la même question : **×2** et **×3**.
 6. Révélations chacun son tour, puis Kiki dévoile. Classement après les questions 2, 4 et 6, puis à la fin.
-7. **Kiki est hors classement** : un Kinder Bueno (parfois un Yop) si plus de la moitié des équipes répondent comme lui. Sur la grille, un par équipe placée sur sa case.
+7. **Kiki est hors classement** : il gagne le droit de piocher un cadeau si plus de la moitié des équipes répondent comme lui. Sur la grille, un cadeau par équipe placée sur sa case.
 
 ## Remettre la partie à zéro
 

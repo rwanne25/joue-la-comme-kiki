@@ -791,7 +791,7 @@ body.qdil:not(.screen) .bcard .opt.sel{box-shadow:5px 5px 0 #141414!important}
         <li><span>Dernière question : la <b>grille</b>. <b>3 points</b> sur la case de Kiki, <b>1 point</b> si vous la touchez par un côté.</span></li>
       </ol>
 
-      <p class="howfoot">Kiki est hors classement : il gagne un Kinder Bueno si plus de la moitié des équipes répondent comme lui (et un par équipe sur sa case à la grille).</p>
+      <p class="howfoot">Kiki est hors classement : il gagne le droit de piocher un cadeau si plus de la moitié des équipes répondent comme lui (et un cadeau par équipe sur sa case à la grille).</p>
     </div>
     <div class="card">
       <label class="iamkiki"><img src="img/kiki-face2.webp" alt=""><span><b>Je suis Kiki</b></span><input type="checkbox" id="iamKiki"></label>
@@ -1091,8 +1091,8 @@ function meterHTML(roundH) {
 const isHost = () => S.meta?.host === B.uid && !S.screen;
 
 const treatsTotal = () => Object.values(S.history).reduce((n, h) => n + (h.treats || 0), 0);
-const treatsBy = () => { const o = { 'Kinder Bueno': 0, Yop: 0 }; for (const h of Object.values(S.history)) if (h.treats) o[h.treatKind || 'Kinder Bueno'] += h.treats; return o; };
-const treatsTxt = () => { const o = treatsBy(), p = Object.entries(o).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`); return p.length ? p.join(' et ') : 'rien'; };
+const treatsBy = () => { let n = 0; for (const h of Object.values(S.history)) if (h.treats) n += h.treats; return { cadeau: n }; };
+const treatsTxt = () => { const n = treatsBy().cadeau; return n > 1 ? n + ' cadeaux' : n + ' cadeau'; };
 function totals() {
   const tot = {}, last = {};
   const rounds = Object.keys(S.history).map(Number).sort((a, b) => a - b);
@@ -1494,7 +1494,7 @@ async function reveal() {
     for (const [by, v] of Object.entries(sabRaw)) if (v && v.r === r && v.t && v.t !== m.leader) (sabo[v.t] = sabo[v.t] || []).push(by);
     if (fin) { jk.length = 0; jk3.length = 0; for (const k in sabo) delete sabo[k]; }
     for (const id in pts) { if (jk.includes(id)) pts[id] *= 2; if (jk3.includes(id)) pts[id] *= 3; if (sabo[id]) pts[id] = pts[id] / 2 ** sabo[id].length; }
-    await B.set(`${base}/history/${r}`, { mode: type, final: fin, leader: m.leader, question: m.question, votes, points: pts, cell, names, jokers: jk, jokers3: jk3, treats, sabo, shown: true, treatKind: Math.random() < 0.35 ? 'Yop' : 'Kinder Bueno' });
+    await B.set(`${base}/history/${r}`, { mode: type, final: fin, leader: m.leader, question: m.question, votes, points: pts, cell, names, jokers: jk, jokers3: jk3, treats, sabo, shown: true });
     await B.update(base + '/meta', { phase: 'reveal' });
   } catch (e) { console.error(e); toast('Impossible de dévoiler : ' + (e.code || e.message || e)); await B.update(base + '/meta', { phase: 'vote' }).catch(() => {}); }
 }
@@ -1824,9 +1824,9 @@ function renderInner() {
       const sabT = Object.keys(sab).length ? ` Sabotage : points de ${list(Object.keys(sab).map(nameOf))} divisés par 2.` : '';
       if (false) { $('#revKikiT').textContent = nT ? `${nT > 1 ? nT + ' équipes ont' : '1 équipe a'} choisi comme Kiki !` : 'Personne n\'a choisi comme Kiki…'; $('#revKikiS').textContent = (nT ? list(same.map(nameOf)) + ' : +2.' : 'Kiki a surpris tout le monde.') + sabT; }
       else {
-      const tk = h.treatKind || 'Kinder Bueno';
+      const tk = 'cadeau';
       const nk = h.treats || 0;
-      $('#revKikiT').textContent = nk ? `Kiki gagne ${nk > 1 ? nk + ' ' + tk : 'un ' + tk} !` : `Pas de ${tk} pour Kiki…`;
+      $('#revKikiT').textContent = nk ? `Kiki pioche ${nk > 1 ? nk + ' cadeaux' : 'un cadeau'} !` : 'Pas de cadeau pour Kiki…';
       $('#revKikiS').textContent = (nT ? `Un ${tk} par équipe qui pense comme lui : ${list(same.map(nameOf))}.` : rtyp === 'grid' && adj.length ? 'Personne sur sa case. Juste à côté : ' + list(adj.map(nameOf)) + '.' : 'Personne n\'a pensé comme lui cette fois.') + ` Total de la partie : ${treatsTxt()}.` + sabT; }
     } else { $('#revKiki').classList.add('hide'); $('#revRound').innerHTML = ''; }
     const nq = qNum(m.round, true), last = nq >= TOTAL(), rankNext = isRank(nq);
@@ -1843,7 +1843,7 @@ function renderInner() {
     show('rank');
     const nq = qNum(m.round, true);
     $('#rankSub').textContent = `Après ${gridNo(nq)} questions`;
-    { const tt = treatsTotal(); $('#rankTreatsT').textContent = tt ? `Kiki a déjà gagné ${treatsTxt()} !` : 'Kiki n\'a encore rien gagné…'; }
+    { const tt = treatsTotal(); $('#rankTreatsT').textContent = tt ? `Kiki a déjà pioché ${treatsTxt()} !` : 'Kiki n\'a encore rien gagné…'; }
     const { tot } = totals();
     const top = Object.entries(tot).sort((a, b) => b[1] - a[1]).slice(0, 3), order = [1, 0, 2], hts = [120, 160, 90];
     $('#rankPodium').innerHTML = order.map(i => top[i] ? `<div class="pod">${dot(top[i][0])}<span class="nm">${esc(nameOf(top[i][0]))}</span><div class="bar" style="height:${hts[order.indexOf(i)]}px">${fmtN(top[i][1])}</div></div>` : '<div></div>').join('');
@@ -1862,7 +1862,7 @@ function renderInner() {
     const order = [1, 0, 2], hts = [120, 160, 90];
     $('#podium').innerHTML = order.map(i => top[i] ? `<div class="pod">${dot(top[i][0])}<span class="nm">${esc(nameOf(top[i][0]))}</span><div class="bar" style="height:${hts[order.indexOf(i)]}px">${fmtN(top[i][1])}</div></div>` : '<div></div>').join('');
     $('#endBoard').innerHTML = boardRows(false);
-    { const tt = treatsTotal(); $('#endTreatsT').textContent = tt ? `Kiki repart avec ${treatsTxt()} !` : 'Kiki repart les mains vides…'; $('#endTreatsS').textContent = ''; }
+    { const tt = treatsTotal(); $('#endTreatsT').textContent = tt ? `Kiki a pioché ${treatsTxt()} !` : 'Kiki n\'a pioché aucun cadeau…'; $('#endTreatsS').textContent = ''; }
 
     $('#hostEnd').classList.toggle('hide', !host);
   }
