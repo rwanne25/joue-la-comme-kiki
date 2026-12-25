@@ -803,6 +803,7 @@ body.qdil:not(.screen) .bcard .opt.sel{box-shadow:5px 5px 0 #141414!important}
       </div>
       <input id="codeIn" type="hidden" value="NOEL">
       <button class="btn" data-act="join" style="margin-top:16px">Rejoindre la partie</button>
+      <button class="btn ghost hide" data-act="kikireset" id="kikiResetBtn" style="margin-top:10px">Effacer et recommencer une partie neuve</button>
       <button class="linkbtn hide" data-act="screen" id="screenBtn" style="margin-top:14px">🖥️ Afficher la partie sur l'écran de la table (ordi, iPad)</button>
     </div>
   </section>
@@ -1524,6 +1525,24 @@ document.addEventListener('click', async e => {
       else await joinRoom(GAME_CODE, name, true);
       el.disabled = false;
     }
+    else if (act === 'kikireset') {
+      if (!confirm('Effacer la partie en cours et repartir de zéro ? Les équipes devront toucher « Rejoindre la partie » à nouveau.')) return;
+      el.disabled = true;
+      const base = `rooms/${GAME_CODE}`, errs = [];
+      const tryDo = async (f, what) => { try { await f(); } catch (e) { errs.push(what + ' : ' + (e?.message || e)); } };
+      await tryDo(() => B.set(`${base}/players/${B.uid}`, { name: 'Kiki', joinedAt: Date.now() }), 'kiki');
+      const meta = await B.get(`${base}/meta`).catch(() => null);
+      if (meta) await tryDo(() => B.update(`${base}/meta`, { host: B.uid }), 'hôte');
+      else await tryDo(() => B.set(`${base}/meta`, { host: B.uid, phase: 'lobby', round: 0, createdAt: Date.now() }), 'création');
+      for (const k of ['votes', 'voted', 'revealed', 'history', 'jokers', 'jokers3', 'sabo']) await tryDo(() => B.remove(`${base}/${k}`), k);
+      const pl = (await B.get(`${base}/players`).catch(() => null)) || {};
+      for (const id of Object.keys(pl)) if (id !== B.uid) await tryDo(() => B.remove(`${base}/players/${id}`), 'équipe');
+      await tryDo(() => B.update(`${base}/meta`, { phase: 'lobby', round: 0, leader: null, question: null, startAt: null }), 'salon');
+      el.disabled = false;
+      if (errs.length) { console.error(errs); toast('Problème : ' + errs[0]); }
+      else toast('Partie remise à zéro. Les équipes peuvent rejoindre.');
+      store.set('dtl-kiki', '1'); enterRoom(GAME_CODE);
+    }
     else if (act === 'copy') { await navigator.clipboard.writeText($('#joinUrl').textContent); toast('Lien copié.'); }
     else if (act === 'kick') await B.remove(`rooms/${S.code}/players/${el.dataset.id}`);
     else if (act === 'start') await launchQuestion();
@@ -1579,7 +1598,7 @@ const endDrag = () => { if (!S.drag) return; const v = S.drag; S.drag = null; vo
 document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
 $('#photoIn').addEventListener('change', e => onPhoto(e.target));
 $('#photoCam').addEventListener('change', e => onPhoto(e.target));
-const syncKiki = () => { const k = $('#iamKiki').checked; $('#nameBlock').classList.toggle('hide', k); store?.set('dtl-kiki', k ? '1' : ''); };
+const syncKiki = () => { const k = $('#iamKiki').checked; $('#nameBlock').classList.toggle('hide', k); $('#kikiResetBtn')?.classList.toggle('hide', !k); store?.set('dtl-kiki', k ? '1' : ''); };
 $('#iamKiki').addEventListener('change', syncKiki);
 $('#photoIn2').addEventListener('change', e => onPhoto(e.target));
 $('#diag').addEventListener('change', e => B.update(`rooms/${S.code}/meta`, { diag: e.target.checked }));
